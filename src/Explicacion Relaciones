@@ -1,0 +1,59 @@
+Análisis de las Relaciones entre Clases:
+
+Herencia (Inheritance):
+
+Persona es una clase abstracta: Sirve como una clase base para otras clases, proporcionando atributos comunes como nombre y apellido. No se pueden crear instancias directamente de Persona.
+Cliente hereda de Persona: La clase Cliente extiende (extends) la clase Persona. Esto significa que Cliente automáticamente tiene los atributos nombre y apellido de Persona, y puede agregar sus propios atributos específicos (como pasaporte y obraSocial). Esta relación se conoce como "es-un" (un Cliente "es-una" Persona).
+Empleado hereda de Persona: Similar a Cliente, la clase Empleado también extiende Persona, heredando nombre y apellido, y añadiendo atributos como cargo y legajo. Un Empleado "es-una" Persona.
+Asociación (Association):
+
+Cliente y Pasaporte: Un Cliente puede tener un Pasaporte. La relación es unidireccional: Cliente tiene una referencia a Pasaporte, pero Pasaporte no tiene una referencia directa a Cliente. Esta relación se implementa a través del atributo pasaporte en la clase Cliente. La cardinalidad es de uno a cero o uno (un cliente puede tener un pasaporte o no tener ninguno).
+Cliente y Reserva: Un Cliente realiza múltiples Reservas. La relación se implementa con una lista (List<Reserva>) en la clase Cliente. La relación es unidireccional: Cliente tiene una lista de Reservas, pero Reserva no tiene una referencia directa a Cliente. La cardinalidad es de uno a muchos (un cliente puede tener muchas reservas).
+Cliente y ObraSocial: Un Cliente tiene una ObraSocial. Esta relación se implementa directamente con el atributo obraSocial en la clase Cliente. La cardinalidad es de uno a uno (un cliente tiene una obra social).
+Reserva y Habitacion: Una Reserva es para una Habitacion específica. La relación se implementa con una referencia a Habitacion en la clase Reserva. La cardinalidad es de uno a uno (una reserva es para una habitación).
+Ciudad y Hotel: Una Ciudad contiene múltiples Hotels. Esta relación se implementa con una lista (List<Hotel>) en la clase Ciudad. La relación es bidireccional: Ciudad tiene una lista de Hotels, y Hotel tiene una referencia a la Ciudad en la que está ubicado. La cardinalidad es de uno a muchos (una ciudad puede contener muchos hoteles).
+Hotel y Habitacion: Un Hotel tiene múltiples Habitaciones. Esta relación se implementa con una lista (List<Habitacion>) en la clase Hotel. La cardinalidad es de uno a muchos (un hotel puede tener muchas habitaciones).
+Hotel y Empleado: Un Hotel emplea múltiples Empleados. Esta relación se implementa con una lista (List<Empleado>) en la clase Hotel. La cardinalidad es de uno a muchos (un hotel puede tener muchos empleados).
+Empleado y Legajo: Un Empleado tiene un Legajo. Esta relación se implementa con una referencia a Legajo en la clase Empleado. La cardinalidad es de uno a uno (un empleado tiene un legajo).
+Empleado y Cargos: Un Empleado tiene un Cargos. La relación se implementa directamente con el atributo cargo en la clase Empleado. La cardinalidad es de uno a uno (un empleado tiene un cargo).
+Legajo y Empleado: Un Legajo pertenece a un Empleado. Esta relación se implementa con una referencia a Empleado en la clase Legajo. La cardinalidad es de uno a uno (un legajo pertenece a un empleado).
+Habitacion y Reserva: Una Habitacion tiene multiples Reservas. Esta relación se implementa con una lista (List<Reserva>) en la clase Habitacion. La cardinalidad es de uno a muchos (una habitacion puede tener muchas reservas).
+ReservaManager y Cliente,Habitacion y Reserva: El ReservaManager tiene asociaciones con Cliente,Habitacion y Reserva para poder realizar las funciones de creación, gestion y acceso a las Reserva.
+Cumplimiento de los principios de SOLID.
+Cardinalidad (Cardinality):
+La cardinalidad describe cuántas instancias de una clase pueden estar relacionadas con una instancia de otra clase. En este código, las cardinalidades más comunes son:
+
+Uno a uno (1:1): Un Empleado tiene un Legajo, y un Legajo pertenece a un Empleado. Un Cliente tiene una ObraSocial.
+Uno a muchos (1:N): Una Ciudad contiene muchos Hotels. Un Hotel tiene muchas Habitaciones. Un Hotel emplea muchos Empleados. Un Cliente realiza muchas Reservas. Una Habitacion tiene muchas Reservas.
+Cero o uno a uno (0..1:1): Un Cliente puede o no tener un Pasaporte.
+El patrón de diseño Service Layer permite una clara segregación de responsabilidades:
+
+Las clases de dominio (Ciudad, Hotel, Habitacion, Reserva, etc.) se centran en modelar la información y el comportamiento del negocio.
+La clase ReservaManager centraliza la lógica para la administración de reservas, implementando las reglas de negocio y coordinando las interacciones entre las diferentes entidades.
+Las clases de persistencia (en este caso, los archivos CSV) se utilizan para almacenar y recuperar los datos, permitiendo que el sistema recuerde las reservas incluso después de reiniciarse.
+Este diseño modular facilita la comprensión, el mantenimiento y la evolución del código. Por ejemplo, si en el futuro necesitas cambiar la forma en que se almacenan las reservas (por ejemplo, utilizando una base de datos en lugar de archivos CSV), solo tendrías que modificar la clase ReservaManager, sin tener que tocar las otras clases del sistema.
+
+CLASE ASOCIATIVA
+aunque no lo implementa de la manera más tradicional, tiene una relación muchos a muchos entre Cliente y Habitacion, mediada por la clase Reserva.
+
+Aquí te explico cómo se manifiesta esta relación y por qué se puede considerar una clase asociativa:
+
+Muchos a Muchos Lógico:
+
+Un Cliente puede realizar múltiples Reservas. Cada Reserva está asociada a una Habitacion específica. Por lo tanto, un cliente puede reservar muchas habitaciones diferentes a lo largo del tiempo.
+Una Habitacion puede estar incluida en múltiples Reservas. Cada Reserva está asociada a un Cliente específico. Por lo tanto, una habitación puede ser reservada por muchos clientes diferentes a lo largo del tiempo.
+Clase Asociativa (Reserva)
+
+La clase Reserva actúa como una clase asociativa (también conocida como tabla de unión o clase intermedia) entre Cliente y Habitacion. Representa la relación entre un cliente y una habitación en un momento dado, junto con detalles específicos de esa relación (como las fechas de check-in y check-out, y el precio).
+Sin la clase Reserva, sería difícil (o al menos más complejo) representar la relación muchos a muchos directamente. Necesitarías listas de clientes en Habitacion y listas de habitaciones en Cliente, lo cual sería redundante y difícil de mantener.
+Por qué no es una relación Muchos a Muchos "típica" (y por qué eso está bien):
+
+En una implementación tradicional de muchos a muchos en una base de datos relacional, la tabla de unión (o clase asociativa) generalmente solo contendría las claves foráneas de las dos tablas relacionadas (por ejemplo, cliente_id y habitacion_id) y, posiblemente, algunos atributos adicionales relacionados con la relación en sí (por ejemplo, fecha_reserva).
+
+En tu código, la clase Reserva tiene más información ( checkIn, checkOut, precio ), lo que la convierte en una entidad en sí misma, no solo una tabla de unión. En este caso el atributo clave es la fecha de reservacion.
+
+Clase Asociativa con Atributos: En este modelo, Reserva es más que una tabla asociativa, también incluye datos significativos propios.
+
+En resumen:
+
+Si bien no es una relación muchos a muchos "pura" en el sentido estricto de una tabla de unión simple, el código implementa una relación muchos a muchos efectiva entre Cliente y Habitacion, mediada por una clase asociativa enriquecida ( Reserva ) que contiene información adicional sobre la relación. Este es un enfoque común y válido en el diseño de objetos, especialmente cuando la relación en sí misma tiene datos asociados.
